@@ -48,10 +48,12 @@ jobs:
       matrix:
         os: [windows-latest, ubuntu-latest, ubuntu-24.04-arm, macos-14]
     # macOS runs on our self-hosted Apple silicon runners, except for pull
-    # requests from forks, which stay on GitHub's.
+    # requests from forks, which go to GitHub's macos-26. GitHub has retired
+    # macos-14; the name stays because the branch rules require this check by it.
     runs-on: >-
-      ${{ matrix.os == 'macos-14' && !github.event.pull_request.head.repo.fork
-      && fromJSON('["self-hosted","macos","arm64","ghr-macos-arm64"]') || matrix.os }}
+      ${{ matrix.os != 'macos-14' && matrix.os
+      || github.event.pull_request.head.repo.fork && 'macos-26'
+      || fromJSON('["self-hosted","macos","arm64","ghr-macos-arm64"]') }}
     steps:
       - uses: actions/checkout@v7
         with:
