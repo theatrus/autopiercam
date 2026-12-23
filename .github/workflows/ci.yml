@@ -10,13 +10,13 @@ jobs:
     name: Windows capture, sharing and Viewer
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
         with:
           dotnet-version: |
             8.0.x
             10.0.x
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - name: Rust formatting, lint and tests (no physical camera)
         shell: bash
         run: |
@@ -34,12 +34,14 @@ jobs:
     name: Portable client and security audit
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: Swatinem/rust-cache@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - name: Offline training split and metrics tests (synthetic data only)
         run: python3 -B -m unittest discover -s tools/vision -p 'test_*.py'
       - run: cargo test -p autopiercam-chatstronomy -p autopiercam-core -p autopiercam-protocol --locked
-      - uses: taiki-e/install-action@cargo-audit
+      - uses: taiki-e/install-action@4fead11d320dd82fe0017341561c0da863a5896b # v2.91.7
+        with:
+          tool: cargo-audit
       - run: cargo audit
   vision:
     name: Rust CPU vision (${{ matrix.os }})
@@ -49,8 +51,8 @@ jobs:
         os: [windows-latest, ubuntu-latest, ubuntu-24.04-arm, macos-14]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: Swatinem/rust-cache@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - run: cargo test -p autopiercam-vision --features onnx --locked
       - run: cargo clippy -p autopiercam-vision --all-targets --features onnx --locked -- -D warnings
       - name: Regain camera simulator tests (no hardware)
