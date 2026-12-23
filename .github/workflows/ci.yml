@@ -47,10 +47,19 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows-latest, ubuntu-latest, ubuntu-24.04-arm, macos-14]
-    runs-on: ${{ matrix.os }}
+    # macOS runs on our self-hosted Apple silicon runners, except for pull
+    # requests from forks, which stay on GitHub's.
+    runs-on: >-
+      ${{ matrix.os == 'macos-14' && !github.event.pull_request.head.repo.fork
+      && fromJSON('["self-hosted","macos","arm64","ghr-macos-arm64"]') || matrix.os }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          # Self-hosted: keep target/ from earlier jobs (the runner's cleanup removes everything else).
+          clean: ${{ runner.environment == 'github-hosted' }}
       - uses: Swatinem/rust-cache@v2
+        # The self-hosted VM keeps target/ itself; GitHub's cache would only overwrite it.
+        if: runner.environment == 'github-hosted'
       - run: cargo test -p autopiercam-vision --features onnx --locked
       - run: cargo clippy -p autopiercam-vision --all-targets --features onnx --locked -- -D warnings
       - name: Regain camera simulator tests (no hardware)
