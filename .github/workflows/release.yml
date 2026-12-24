@@ -53,7 +53,7 @@ jobs:
       version: ${{ steps.ver.outputs.version }}
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       - name: Work out the version
         id: ver
@@ -76,7 +76,7 @@ jobs:
           echo "version=$cargo_ver" >> "$GITHUB_OUTPUT"
           echo "building $cargo_ver"
 
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
         with:
           dotnet-version: |
             8.0.x
@@ -98,7 +98,7 @@ jobs:
           rustup show active-toolchain
           rustc -V
 
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           key: release-x86_64-pc-windows-msvc
           cache-on-failure: true
@@ -147,7 +147,7 @@ jobs:
       # credential; that is the most likely thing to be wrong. The signing
       # smoke test exercises exactly this in two minutes.
       - name: Authenticate to Azure (OIDC)
-        uses: azure/login@v3
+        uses: azure/login@dd104cccd42cbd608de2c6d3d0c5822097a29b4e # v3.1.1
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
@@ -159,7 +159,7 @@ jobs:
       # runtime, and -PackageOnly rejects a changed hash on any non-signable
       # path.
       - name: Sign the staged programs
-        uses: azure/trusted-signing-action@v2
+        uses: azure/trusted-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2.0.0
         with:
           endpoint: ${{ vars.SIGNING_ENDPOINT }}
           trusted-signing-account-name: ${{ vars.SIGNING_ACCOUNT }}
@@ -187,7 +187,7 @@ jobs:
 
       # ---- 4. sign the container ------------------------------------------
       - name: Sign the MSI
-        uses: azure/trusted-signing-action@v2
+        uses: azure/trusted-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2.0.0
         with:
           endpoint: ${{ vars.SIGNING_ENDPOINT }}
           trusted-signing-account-name: ${{ vars.SIGNING_ACCOUNT }}
@@ -248,7 +248,7 @@ jobs:
           ./scripts/Test-ReleaseAssets.ps1
           ./scripts/Stage-ReleaseAssets.ps1 -Version '${{ steps.ver.outputs.version }}'
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: AutoPierCam-${{ steps.ver.outputs.version }}-release
           path: artifacts/release/*
@@ -274,7 +274,7 @@ jobs:
 
       - name: Preserve installer diagnostics
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: installer-diagnostics-${{ github.run_id }}
           path: ${{ env.AUTOPIERCAM_LIFECYCLE_DIAGNOSTICS }}/lifecycle-test-*/**/*.log
